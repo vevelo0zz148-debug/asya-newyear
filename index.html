@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 // For Asya</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b1729 0%, #0b0a12 65%, #07060b 100%);
+      color: #f8f3f0;
+      font-family: Georgia, "Times New Roman", serif;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      overflow: hidden;
+    }
+    canvas#sparkle {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .stage {
+      position: relative;
+      z-index: 2;
+      width: min(460px, 100%);
+      display: grid;
+      place-items: center;
+      gap: 20px;
+      text-align: center;
+    }
+    .eyebrow {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #e8c6b8;
+    }
+    .env-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      height: 230px;
+      cursor: pointer;
+      perspective: 900px;
+      margin-top: 24px;
+    }
+    .env-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: #231d33;
+      border: 1px solid rgba(240, 204, 190, 0.25);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .letter {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      height: 200px;
+      border-radius: 12px;
+      background: #fdf9f6;
+      color: #261e2b;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+      transform: translateY(0);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      z-index: 2;
+    }
+    .env-wrap.open .letter {
+      transform: translateY(-96px);
+      height: 230px;
+    }
+    .letter .to {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #9b7379;
+      margin-bottom: 6px;
+    }
+    .letter h2 {
+      font-size: 19px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #2b1f2e;
+    }
+    .letter p {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12.8px;
+      line-height: 1.65;
+      color: #463a49;
+    }
+    .letter .from {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      color: #8c6a72;
+      text-align: right;
+      margin-top: 8px;
+    }
+    .env-front {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: linear-gradient(155deg, #2d2542 0%, #1e182e 100%);
+      clip-path: polygon(0 38%, 50% 68%, 100% 38%, 100% 100%, 0 100%);
+      border: 1px solid rgba(240, 204, 190, 0.2);
+      z-index: 3;
+      pointer-events: none;
+    }
+    .env-flap {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #3a2f52 0%, #2a223d 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 60%);
+      transform-origin: top center;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .env-wrap.open .env-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+    .seal {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f3cfc2 0%, #d89b8d 100%);
+      color: #241822;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      z-index: 5;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .env-wrap.open .seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.7);
+      pointer-events: none;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    button {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(243, 207, 194, 0.4);
+      background: rgba(243, 207, 194, 0.14);
+      color: #f9ede8;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    button:hover { background: rgba(243, 207, 194, 0.26); }
+    .hint {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      color: #bfa9b3;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sparkle"></canvas>
+
+  <main class="stage">
+    <div class="eyebrow">New Year Letter · 2027</div>
+
+    <div class="env-wrap" id="envelope" title="Klik buat buka surat">
+      <div class="env-back"></div>
+
+      <article class="letter">
+        <div>
+          <div class="to">For Asya</div>
+          <h2 id="title">Happy New Year 2027</h2>
+          <p id="msg">
+            Semoga di tahun baru ini semua langkahmu dimudahin, banyak hal baik yang datang tanpa disangka, sehat terus, dan hatimu selalu punya alasan buat tenang.
+          </p>
+        </div>
+        <div class="from">— Kays</div>
+      </article>
+
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="seal">2027</div>
+    </div>
+
+    <div class="actions">
+      <button id="toggleBtn" type="button">Buka Amplop</button>
+      <button id="nextBtn" type="button" hidden>Ganti Pesan</button>
+    </div>
+    <p class="hint" id="hint">Klik amplopnya buat baca pesan buat Asya.</p>
+  </main>
+
+  <script>
+    const notes = [
+      {
+        title: "Happy New Year 2027",
+        msg: "Semoga di tahun baru ini semua langkahmu dimudahin, banyak hal baik yang datang tanpa disangka, sehat terus, dan hatimu selalu punya alasan buat tenang."
+      },
+      {
+        title: "Sedikit Doa Buat Asya",
+        msg: "Makasih udah jadi bagian yang seru di 2026. Semoga 2027 bawa lebih banyak tawa, rezeki yang lancar, dan hari-hari yang nggak bikin capek."
+      },
+      {
+        title: "Terus Bersinar Ya",
+        msg: "Kalau nanti ada hari yang berat, jangan lupa istirahat sebentar. Kamu hebat, dan semoga 2027 jauh lebih ramah buat kamu."
+      }
+    ];
+
+    const env = document.getElementById("envelope");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const hint = document.getElementById("hint");
+    const titleEl = document.getElementById("title");
+    const msgEl = document.getElementById("msg");
+
+    let idx = 0;
+
+    function toggleEnvelope() {
+      const isOpen = env.classList.toggle("open");
+      toggleBtn.textContent = isOpen ? "Tutup Amplop" : "Buka Amplop";
+      nextBtn.hidden = !isOpen;
+      hint.textContent = isOpen
+        ? "Klik 'Ganti Pesan' buat baca catatan berikutnya."
+        : "Klik amplopnya buat baca pesan buat Asya.";
+      if (isOpen) burst(28);
+    }
+
+    env.addEventListener("click", toggleEnvelope);
+    toggleBtn.addEventListener("click", toggleEnvelope);
+    nextBtn.addEventListener("click", () => {
+      idx = (idx + 1) % notes.length;
+      titleEl.textContent = notes[idx].title;
+      msgEl.textContent = notes[idx].msg;
+      burst(18);
+    });
+
+    // Sparkle halus
+    const canvas = document.getElementById("sparkle");
+    const ctx = canvas.getContext("2d");
+    const particles = [];
+    let w, h, dpr;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.width = Math.floor(window.innerWidth * dpr);
+      h = canvas.height = Math.floor(window.innerHeight * dpr);
+    }
+
+    function addParticle(x, y, rise = false) {
+      particles.push({
+        x: x ?? Math.random() * w,
+        y: y ?? Math.random() * h,
+        r: (Math.random() * 2 + 0.8) * dpr,
+        vx: (Math.random() - 0.5) * (rise ? 1.8 : 0.25) * dpr,
+        vy: (rise ? -(Math.random() * 2.2 + 0.8) : (Math.random() * 0.35 + 0.12)) * dpr,
+        a: rise ? 1 : Math.random() * 0.65 + 0.2,
+        fade: rise ? 0.012 + Math.random() * 0.01 : 0,
+        color: Math.random() < 0.5 ? "#f5d4c8" : "#ffe7b3"
+      });
+    }
+
+    function burst(n) {
+      for (let i = 0; i < n; i++) {
+        addParticle(w / 2, h / 2, true);
+      }
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+    for (let i = 0; i < 45; i++) addParticle();
+
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.fade) p.a -= p.fade;
+        else if (p.y > h + 10) {
+          p.y = -10;
+          p.x = Math.random() * w;
+        }
+
+        ctx.globalAlpha = Math.max(0, p.a);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (p.a <= 0) particles.splice(i, 1);
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
